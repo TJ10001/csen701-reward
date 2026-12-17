@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0F17" />
+  <title>Calibration Complete · CSEN701 Team 44</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================
+       1. DESIGN TOKENS & RESET
+       ========================================= */
+    :root {
+      --bg-base: #0B0F17;
+      --bg-card: rgba(17, 24, 39, 0.78);
+      --bg-card-solid: #111827;
+      --bg-elevated: rgba(30, 41, 59, 0.55);
+      --border-hairline: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent-emerald: #10B981;
+      --accent-emerald-glow: rgba(16, 185, 129, 0.25);
+      --accent-cyan: #06B6D4;
+      --accent-violet: #A855F7;
+
+      /* Physical robotic arm sticker colors (bottom -> top) */
+      --joint-base: #2563EB;   /* Dark Blue */
+      --joint-1: #EF4444;      /* Red */
+      --joint-2: #EAB308;      /* Yellow */
+      --joint-3: #22C55E;      /* Green */
+      --joint-4: #A855F7;      /* Purple */
+      --joint-claw: #06B6D4;   /* Cyan */
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 9999px;
+
+      --font-display: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-base);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 36px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient dark robotics background glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(600px circle at 50% -80px, rgba(16, 185, 129, 0.14), transparent 65%),
+        radial-gradient(420px circle at 92% 30%, rgba(6, 182, 212, 0.08), transparent 60%),
+        radial-gradient(380px circle at 8% 72%, rgba(168, 85, 247, 0.07), transparent 60%);
+    }
+
+    /* Subtle engineering dot-grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0.1));
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0.1));
+    }
+
+    /* Fullscreen confetti canvas (non-interactive) */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* =========================================
+       2. MAIN MOBILE-FIRST COLUMN
+       ========================================= */
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Institution Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 2px;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .team-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    /* Glass Card Base */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    /* =========================================
+       3. HERO CARD & ROBOTIC ARM SVG
+       ========================================= */
+    .hero-card {
+      padding: 22px 20px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle top emerald edge highlight */
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-emerald), transparent);
+      opacity: 0.75;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6EE7B7;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .pulse-dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      flex-shrink: 0;
+    }
+
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-emerald);
+      opacity: 0;
+      animation: ringPulse 2.2s ease-out infinite;
+    }
+
+    @keyframes ringPulse {
+      0%   { transform: scale(0.6); opacity: 0.75; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    /* SVG Illustration Stage */
+    .arm-stage {
+      width: 100%;
+      max-width: 280px;
+      margin: 2px auto 12px;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(11, 15, 23, 0.4) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      position: relative;
+    }
+
+    .arm-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Arm link settle animation */
+    .arm-link {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 0;
+    }
+
+    .animate-in .arm-link {
+      animation: drawLink 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-in .link-1 { animation-delay: 0.05s; }
+    .animate-in .link-2 { animation-delay: 0.18s; }
+    .animate-in .link-3 { animation-delay: 0.31s; }
+    .animate-in .link-4 { animation-delay: 0.44s; }
+
+    @keyframes drawLink {
+      from { stroke-dashoffset: 120; opacity: 0.25; }
+      to   { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    .animate-in .joint-group {
+      animation: popJoint 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .animate-in .jg-0 { animation-delay: 0.02s; }
+    .animate-in .jg-1 { animation-delay: 0.15s; }
+    .animate-in .jg-2 { animation-delay: 0.28s; }
+    .animate-in .jg-3 { animation-delay: 0.41s; }
+    .animate-in .jg-4 { animation-delay: 0.54s; }
+    .animate-in .jg-5 { animation-delay: 0.66s; }
+
+    @keyframes popJoint {
+      from { transform: scale(0.3); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .joint-group {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .status-ring-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: svgRingPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes svgRingPulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50%      { opacity: 0.72; transform: scale(1.06); }
+    }
+
+    /* Checkmark badge draw animation */
+    .check-path {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 0;
+    }
+    .animate-in .check-path {
+      animation: drawCheck 0.55s ease-out 0.72s both;
+    }
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 28; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    /* Color marker legend row under arm */
+    .marker-legend {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .marker-dot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .dot-swatch {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 7vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 36ch;
+      margin-bottom: 14px;
+    }
+
+    /* Meta chips row: optional sequence code + live timestamp */
+    .meta-chips {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .sequence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #67E8F9;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: var(--radius-pill);
+      padding: 5px 12px;
+      letter-spacing: 0.03em;
+    }
+
+    .timestamp-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================
+       4. COMPACT 2x2 STATS GRID
+       ========================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .stat-value.emerald {
+      color: #34D399;
+    }
+
+    /* =========================================
+       5. COLLAPSIBLE CALIBRATION LOG ACCORDION
+       ========================================= */
+    .accordion-card {
+      overflow: hidden;
+    }
+
+    .accordion-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: left;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease;
+    }
+
+    .accordion-toggle:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .accordion-toggle:active {
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      display: grid;
+      place-items: center;
+      color: var(--accent-emerald);
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-secondary);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .accordion-toggle[aria-expanded="true"] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .log-list {
+      list-style: none;
+      padding: 0 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 14px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .log-text {
+      color: var(--text-secondary);
+    }
+
+    .log-text strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .done-badge {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 6px;
+      padding: 3px 7px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* =========================================
+       6. INTERACTIVE ACTION BUTTONS
+       ========================================= */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      min-height: 46px;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.18));
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: #ECFDF5;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(6, 182, 212, 0.24));
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(30, 41, 59, 0.72);
+    }
+
+    /* =========================================
+       7. FOOTER
+       ========================================= */
+    .footer {
+      text-align: center;
+      padding: 10px 8px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .footer strong {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #confetti-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="container">
+    <!-- Top Institutional Bar -->
+    <header class="top-bar">
+      <div class="brand-tag">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>GUC · MET · CSEN701</span>
+      </div>
+      <span class="team-pill" id="team-pill">Team 44</span>
+    </header>
+
+    <!-- Hero Card -->
+    <section class="card hero-card" id="hero-card">
+      <div class="status-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Calibration Complete</span>
+      </div>
+
+      <!-- Color-Matched 4-Link 2D Robotic Arm Schematic SVG -->
+      <div class="arm-stage animate-in" id="arm-stage" role="img" aria-label="Calibrated 4-link robotic arm illustration with 6 color-matched joint markers clamping a QR badge">
+        <svg class="arm-svg" viewBox="0 0 280 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glow-emerald" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="linkGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#334155" />
+              <stop offset="100%" stop-color="#64748B" />
+            </linearGradient>
+          </defs>
+
+          <!-- Subtle calibrated arc & target ring -->
+          <circle class="status-ring-pulse" cx="198" cy="54" r="30" stroke="#10B981" stroke-width="1.2" stroke-dasharray="4 4" />
+          <path d="M 38 190 L 242 190" stroke="rgba(148,163,184,0.22)" stroke-width="1.5" stroke-linecap="round" />
+
+          <!-- Subtle angular reference ticks -->
+          <circle cx="96" cy="182" r="24" stroke="rgba(148,163,184,0.12)" stroke-width="1" stroke-dasharray="3 3" />
+
+          <!-- Physical Base Pedestal -->
+          <path d="M 68 190 L 76 168 L 116 168 L 124 190 Z" fill="#1E293B" stroke="rgba(148,163,184,0.35)" stroke-width="1.4" />
+          <rect x="60" y="186" width="72" height="5" rx="2.5" fill="#334155" />
+
+          <!-- 4 Robotic Arm Links -->
+          <!-- Link 1: Base (96,178) -> J1 (86,136) -->
+          <line class="arm-link link-1" x1="96" y1="176" x2="86" y2="136" stroke="url(#linkGrad)" stroke-width="11" stroke-linecap="round" />
+          <line class="arm-link link-1" x1="96" y1="176" x2="86" y2="136" stroke="#E2E8F0" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
+
+          <!-- Link 2: J1 (86,136) -> J2 (116,96) -->
+          <line class="arm-link link-2" x1="86" y1="136" x2="116" y2="96" stroke="url(#linkGrad)" stroke-width="9.5" stroke-linecap="round" />
+          <line class="arm-link link-2" x1="86" y1="136" x2="116" y2="96" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+
+          <!-- Link 3: J2 (116,96) -> J3 (154,74) -->
+          <line class="arm-link link-3" x1="116" y1="96" x2="154" y2="74" stroke="url(#linkGrad)" stroke-width="8.5" stroke-linecap="round" />
+          <line class="arm-link link-3" x1="116" y1="96" x2="154" y2="74" stroke="#E2E8F0" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
+
+          <!-- Link 4: J3 (154,74) -> J4 (184,56) -->
+          <line class="arm-link link-4" x1="154" y1="74" x2="184" y2="56" stroke="url(#linkGrad)" stroke-width="7.5" stroke-linecap="round" />
+          <line class="arm-link link-4" x1="154" y1="74" x2="184" y2="56" stroke="#E2E8F0" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
+
+          <!-- Gripper / Claw Jaws clamping the QR badge -->
+          <g class="joint-group jg-5">
+            <!-- Upper & lower claw fingers -->
+            <path d="M 184 56 L 194 42 L 207 42" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 184 56 L 194 69 L 207 69" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Tiny glowing QR badge clamped by claw -->
+            <g filter="url(#glow-cyan)">
+              <rect x="200" y="45" width="22" height="22" rx="4" fill="#0F172A" stroke="#06B6D4" stroke-width="1.5" />
+            </g>
+            <!-- Mini QR pattern inside badge -->
+            <rect x="204" y="49" width="5" height="5" rx="1" fill="#67E8F9" />
+            <rect x="213" y="49" width="5" height="5" rx="1" fill="#67E8F9" />
+            <rect x="204" y="58" width="5" height="5" rx="1" fill="#67E8F9" />
+            <rect x="212" y="57" width="3" height="3" rx="0.5" fill="#10B981" />
+            <rect x="216" y="60" width="2.5" height="2.5" rx="0.5" fill="#67E8F9" />
+          </g>
+
+          <!-- 6 Color-Matched Physical Joint Markers (Bottom to Top) -->
+          <!-- 1. Base: Dark Blue (#2563EB) -->
+          <g class="joint-group jg-0">
+            <circle cx="96" cy="176" r="10.5" fill="#2563EB" opacity="0.22" />
+            <circle cx="96" cy="176" r="6.5" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.6" />
+          </g>
+
+          <!-- 2. Joint 1: Red (#EF4444) -->
+          <g class="joint-group jg-1">
+            <circle cx="86" cy="136" r="10" fill="#EF4444" opacity="0.22" />
+            <circle cx="86" cy="136" r="6" fill="#EF4444" stroke="#F8FAFC" stroke-width="1.6" />
+          </g>
+
+          <!-- 3. Joint 2: Yellow (#EAB308) -->
+          <g class="joint-group jg-2">
+            <circle cx="116" cy="96" r="9.5" fill="#EAB308" opacity="0.22" />
+            <circle cx="116" cy="96" r="5.6" fill="#EAB308" stroke="#F8FAFC" stroke-width="1.5" />
+          </g>
+
+          <!-- 4. Joint 3: Green (#22C55E) -->
+          <g class="joint-group jg-3">
+            <circle cx="154" cy="74" r="9" fill="#22C55E" opacity="0.22" />
+            <circle cx="154" cy="74" r="5.2" fill="#22C55E" stroke="#F8FAFC" stroke-width="1.5" />
+          </g>
+
+          <!-- 5. Joint 4: Purple (#A855F7) -->
+          <g class="joint-group jg-4">
+            <circle cx="184" cy="56" r="9" fill="#A855F7" opacity="0.24" />
+            <circle cx="184" cy="56" r="5" fill="#A855F7" stroke="#F8FAFC" stroke-width="1.5" />
+          </g>
+
+          <!-- 6. Gripper/End-Effector: Cyan (#06B6D4) -->
+          <g class="joint-group jg-5">
+            <circle cx="195" cy="56" r="7.5" fill="#06B6D4" opacity="0.26" />
+            <circle cx="195" cy="56" r="4.2" fill="#06B6D4" stroke="#F8FAFC" stroke-width="1.4" />
+          </g>
+
+          <!-- Verified Emerald Checkmark Badge -->
+          <g class="joint-group jg-5" filter="url(#glow-emerald)">
+            <circle cx="222" cy="40" r="10.5" fill="#10B981" stroke="#0B0F17" stroke-width="2" />
+            <path class="check-path" d="M 217.5 40.3 L 220.6 43.4 L 226.8 36.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Compact Marker Color Key matching physical arm stickers -->
+      <div class="marker-legend" aria-label="Arm joint marker color key">
+        <span class="marker-dot-chip"><span class="dot-swatch" style="background:#2563EB"></span>Base</span>
+        <span class="marker-dot-chip"><span class="dot-swatch" style="background:#EF4444"></span>J1</span>
+        <span class="marker-dot-chip"><span class="dot-swatch" style="background:#EAB308"></span>J2</span>
+        <span class="marker-dot-chip"><span class="dot-swatch" style="background:#22C55E"></span>J3</span>
+        <span class="marker-dot-chip"><span class="dot-swatch" style="background:#A855F7"></span>J4</span>
+        <span class="marker-dot-chip"><span class="dot-swatch" style="background:#06B6D4"></span>Claw</span>
+      </div>
+
+      <h1 class="hero-title">Congratulations!</h1>
+      <p class="hero-subtitle">
+        All 4 sequential arm configurations have been calibrated and verified. The main assembly matrix is recalibrated.
+      </p>
+
+      <div class="meta-chips">
+        <!-- Dynamically injected ONLY if ?code=XXXX is present -->
+        <div id="sequence-pill-slot"></div>
+        <div class="timestamp-chip" id="timestamp-chip">Verified just now</div>
+      </div>
+    </section>
+
+    <!-- Compact 2x2 Stats Grid -->
+    <section class="stats-grid" aria-label="Calibration metrics">
+      <div class="stat-card">
+        <span class="stat-label">Stages Verified</span>
+        <span class="stat-value emerald">4 / 4</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Tolerance</span>
+        <span class="stat-value">±2°</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Hold Window</span>
+        <span class="stat-value">3s / stage</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Reward</span>
+        <span class="stat-value emerald">Claw Clamped</span>
+      </div>
+    </section>
+
+    <!-- Collapsible Calibration Log -->
+    <section class="card accordion-card">
+      <button
+        type="button"
+        class="accordion-toggle"
+        id="log-toggle"
+        aria-expanded="false"
+        aria-controls="log-panel"
+      >
+        <span class="toggle-left">
+          <span class="toggle-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </span>
+          <span>View Sequence Log</span>
+        </span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      <div class="accordion-content" id="log-panel" role="region" aria-labelledby="log-toggle">
+        <div class="accordion-inner">
+          <ul class="log-list">
+            <li class="log-item">
+              <span class="log-text"><strong>Stage 1</strong> — Initial configuration verified (within ±2° for 3s)</span>
+              <span class="done-badge">DONE</span>
+            </li>
+            <li class="log-item">
+              <span class="log-text"><strong>Stage 2</strong> — Second configuration verified (within ±2° for 3s)</span>
+              <span class="done-badge">DONE</span>
+            </li>
+            <li class="log-item">
+              <span class="log-text"><strong>Stage 3</strong> — Third configuration verified (within ±2° for 3s)</span>
+              <span class="done-badge">DONE</span>
+            </li>
+            <li class="log-item">
+              <span class="log-text"><strong>Stage 4</strong> — Final configuration verified (within ±2° for 3s)</span>
+              <span class="done-badge">DONE</span>
+            </li>
+            <li class="log-item">
+              <span class="log-text"><strong>Final Actuation</strong> — DC motor gripper clamped reward QR code</span>
+              <span class="done-badge">DONE</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Controls -->
+    <section class="actions-row" aria-label="Celebration controls">
+      <button type="button" class="btn btn-primary" id="replay-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Replay Celebration</span>
+      </button>
+
+      <button type="button" class="btn btn-secondary" id="share-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </svg>
+        <span id="share-label">Share Result</span>
+      </button>
+    </section>
+
+    <!-- Footer Metadata -->
+    <footer class="footer">
+      <div><strong>CSEN701 · Embedded Systems Architecture</strong></div>
+      <div id="footer-project-line">Project 2: Sequential Arm Positioning · Team 44</div>
+      <div>German University in Cairo</div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------
+         1. URL Query Parameters (Graceful/Optional)
+            - ?code=XXXX  -> shows "Sequence Code: #XXXX"
+            - ?team=Name  -> overrides "Team 44"
+         ----------------------------------------- */
+      const params = new URLSearchParams(window.location.search);
+      const rawCode = params.get('code');
+      const rawTeam = params.get('team');
+
+      if (rawTeam && rawTeam.trim().length > 0) {
+        const cleanTeam = rawTeam.trim().slice(0, 24);
+        document.getElementById('team-pill').textContent = cleanTeam;
+        document.getElementById('footer-project-line').textContent =
+          `Project 2: Sequential Arm Positioning · ${cleanTeam}`;
+      }
+
+      if (rawCode && rawCode.trim().length > 0) {
+        const cleanCode = rawCode.trim().replace(/^#/, '').slice(0, 12);
+        const slot = document.getElementById('sequence-pill-slot');
+        const pill = document.createElement('span');
+        pill.className = 'sequence-pill';
+        pill.textContent = `Sequence Code: #${cleanCode}`;
+        slot.appendChild(pill);
+      }
+
+      /* -----------------------------------------
+         2. Local Scan Timestamp
+         ----------------------------------------- */
+      const timestampEl = document.getElementById('timestamp-chip');
+      try {
+        const now = new Date();
+        const datePart = now.toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+        const timePart = now.toLocaleTimeString(undefined, {
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+        timestampEl.textContent = `Verified ${datePart} · ${timePart}`;
+      } catch (err) {
+        timestampEl.textContent = 'Verified';
+      }
+
+      /* -----------------------------------------
+         3. Collapsible Calibration Log Accordion
+         ----------------------------------------- */
+      const logToggle = document.getElementById('log-toggle');
+      const logPanel = document.getElementById('log-panel');
+
+      logToggle.addEventListener('click', function () {
+        const isExpanded = logToggle.getAttribute('aria-expanded') === 'true';
+        logToggle.setAttribute('aria-expanded', String(!isExpanded));
+        logPanel.classList.toggle('open', !isExpanded);
+      });
+
+      /* -----------------------------------------
+         4. Lightweight Canvas Confetti (Arm Colors)
+            Respects prefers-reduced-motion
+         ----------------------------------------- */
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      const COLORS = ['#10B981', '#06B6D4', '#A855F7', '#EAB308', '#EF4444', '#2563EB'];
+
+      let particles = [];
+      let animFrameId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createParticles(count) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const originX = w / 2;
+        const originY = Math.min(h * 0.24, 190);
+        const batch = [];
+
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.95;
+          const speed = 4.2 + Math.random() * 6.8;
+          batch.push({
+            x: originX + (Math.random() - 0.5) * 44,
+            y: originY + (Math.random() - 0.5) * 20,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            size: 5 + Math.random() * 5,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.22,
+            shape: Math.random() > 0.38 ? 'rect' : 'circle',
+            gravity: 0.16 + Math.random() * 0.08,
+            drag: 0.985,
+            opacity: 1,
+          });
+        }
+        return batch;
+      }
+
+      function stepConfetti() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        particles = particles.filter((p) => p.opacity > 0.02 && p.y < h + 30);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotSpeed;
+
+          if (p.vy > 0 && p.y > h * 0.62) {
+            p.opacity -= 0.025;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.opacity);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+
+          if (p.shape === 'rect') {
+            ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          animFrameId = requestAnimationFrame(stepConfetti);
+        } else {
+          ctx.clearRect(0, 0, w, h);
+          animFrameId = null;
+        }
+      }
+
+      function launchConfetti() {
+        if (reducedMotion) return;
+        resizeCanvas();
+        particles = particles.concat(createParticles(56));
+        if (!animFrameId) {
+          animFrameId = requestAnimationFrame(stepConfetti);
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      /* -----------------------------------------
+         5. Replay Celebration & Arm Animation
+         ----------------------------------------- */
+      const replayBtn = document.getElementById('replay-btn');
+      const armStage = document.getElementById('arm-stage');
+
+      replayBtn.addEventListener('click', function () {
+        armStage.classList.remove('animate-in');
+        // Force reflow so CSS keyframe animations restart cleanly
+        void armStage.offsetWidth;
+        armStage.classList.add('animate-in');
+        launchConfetti();
+      });
+
+      /* -----------------------------------------
+         6. Share Result (Web Share API + Fallback)
+         ----------------------------------------- */
+      const shareBtn = document.getElementById('share-btn');
+      const shareLabel = document.getElementById('share-label');
+      let shareResetTimer = null;
+
+      function showCopiedFeedback() {
+        shareLabel.textContent = 'Link copied!';
+        clearTimeout(shareResetTimer);
+        shareResetTimer = setTimeout(() => {
+          shareLabel.textContent = 'Share Result';
+        }, 2000);
+      }
+
+      function fallbackCopy(text) {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand('copy');
+          showCopiedFeedback();
+        } catch (err) {
+          shareLabel.textContent = 'Copy manually';
+          clearTimeout(shareResetTimer);
+          shareResetTimer = setTimeout(() => {
+            shareLabel.textContent = 'Share Result';
+          }, 2000);
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      shareBtn.addEventListener('click', async function () {
+        const shareUrl = window.location.href;
+        const shareData = {
+          title: 'Calibration Complete · CSEN701 Team 44',
+          text: 'All 4 sequential arm configurations calibrated and verified — GUC CSEN701 Project 2.',
+          url: shareUrl,
+        };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(showCopiedFeedback).catch(() => fallbackCopy(shareUrl));
+        } else {
+          fallbackCopy(shareUrl);
+        }
+      });
+
+      /* Fire initial subtle confetti burst shortly after load */
+      window.addEventListener('load', function () {
+        setTimeout(launchConfetti, 280);
+      });
+    })();
+  </script>
+</body>
+</html>
